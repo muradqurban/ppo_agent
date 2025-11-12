@@ -1,0 +1,77 @@
+import os
+import time
+import numpy as np
+
+EXPERIMENT_NAME = "PPOT_v1"
+TIMESTAMP = int(time.time())
+RUN_NAME = f"{EXPERIMENT_NAME}__{TIMESTAMP}"
+
+ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.path.join(ROOT_DIR, "data")
+OUTPUT_DIR = os.path.join(ROOT_DIR, "runs", RUN_NAME)
+LOG_DIR = os.path.join(OUTPUT_DIR, "logs")
+MODEL_SAVE_PATH = os.path.join(OUTPUT_DIR, f"{EXPERIMENT_NAME}.pth")
+
+FEATURE_CONFIG_JSON = "all_features.json"
+
+SEED = 42
+TOTAL_TIMESTEPS = 25_000_000
+USE_TENSORBOARD = True
+SAVE_MODEL = True
+
+SYMBOLS = ['aave','ena', 'eth', 'pengu', 'pepe', 'sol', 'sui', 'tao', 'wld', 'xrp']
+ENVS_PER_SYMBOL = 1
+
+TRADING_MODE = 'long_only'      # Options: 'long_only', 'short_only', 'dual'
+INITIAL_BALANCE = 10000
+DATA_BACK_WINDOW = 12
+MAX_DRAWDOWN_LIMIT = 0.55
+
+STOP_LOSS_ATR_MULTIPLIER = 3.0
+TAKE_PROFIT_MULTIPLIER = 13.0
+MIN_STOPLOSS_RATE = 0.0055
+MAX_STOPLOSS_RATE = 0.021
+
+TIME_BINS = [0, 5, 16, 50, 120, 480, np.inf]
+PRICE_DIFF_BINS = [-np.inf, -0.015, -0.01, -0.005, 0.005, 0.02, 0.05, 0.10, np.inf]
+SL_DISTANCE_BINS = [-np.inf, 0.0, 0.002, 0.005, 0.01, 0.02, np.inf]
+
+MARKET_EMBEDDING_DIM = 5
+POSITION_EMBEDDING_DIM = 32  
+ACTOR_CRITIC_HIDDEN_DIM = 128
+
+
+NUM_ROLLOUT_STEPS = 4096
+UPDATE_EPOCHS = 6
+# Minibatch size = (NUM_ROLLOUT_STEPS * num_envs) / NUM_MINIBATCHES
+NUM_MINIBATCHES = 320
+
+GAMMA = 0.99
+GAE_LAMBDA = 0.95
+SURROGATE_CLIP_THRESHOLD = 0.2
+ENTROPY_LOSS_COEFFICIENT = 0.01
+VALUE_LOSS_COEFFICIENT = 0.5
+
+LEARNING_RATE = 2.5e-4
+ANNEAL_LR = True
+NORMALIZE_ADVANTAGES = True
+CLIP_VALUE_FUNCTION_LOSS = True
+MAX_GRAD_NORM = 0.5
+TARGET_KL = None
+
+NUM_ENVS = len(SYMBOLS) * ENVS_PER_SYMBOL
+BATCH_SIZE = NUM_ENVS * NUM_ROLLOUT_STEPS
+
+if BATCH_SIZE % NUM_MINIBATCHES != 0:
+    raise ValueError(f"BATCH_SIZE ({BATCH_SIZE}) must be divisible by NUM_MINIBATCHES ({NUM_MINIBATCHES}).")
+
+MINIBATCH_SIZE = BATCH_SIZE // NUM_MINIBATCHES
+
+if TRADING_MODE == 'long_only':
+    ACTION_DIM = 3
+elif TRADING_MODE == 'short_only':
+    ACTION_DIM = 3
+elif TRADING_MODE == 'dual':
+    ACTION_DIM = 4
+else:
+    raise ValueError(f"Invalid TRADING_MODE: {TRADING_MODE}")
